@@ -8,24 +8,19 @@ import Layout from "../../layouts/Layout.astro";
 </Layout>
 
 <script>
-  import { supabase, configured } from "../../lib/supabase.js";
+  import { configured } from "../../lib/supabase.js";
   import { won, esc, dateKo } from "../../lib/format.js";
-  import { status } from "../../lib/programs.js";
+  import { status, getProgram } from "../../lib/programs.js";
   const box = document.querySelector("[data-detail]");
   const id = new URLSearchParams(location.search).get("id");
   const notFound = (t) => (box.innerHTML = `<div class="empty" style="margin-top:56px">${t}<p style="margin-top:20px"><a class="btn btn-outline btn-sm" href="/programs/">모임 목록으로</a></p></div>`);
 
-  if (!configured) notFound("Supabase 설정 전이에요.");
-  else if (!id || !/^[0-9a-f-]{36}$/i.test(id)) notFound("찾는 모임이 없어요.");
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) notFound("찾는 모임이 없어요.");
   else {
-    const [{ data: p }, { data: seat }] = await Promise.all([
-      supabase.from("programs").select("*").eq("id", id).maybeSingle(),
-      supabase.from("program_seats").select("*").eq("program_id", id).maybeSingle(),
-    ]);
+    const p = await getProgram(id);
     if (!p) notFound("찾는 모임이 없어요.");
     else {
-      const left = p.capacity - (seat?.taken || 0);
-      const closed = !p.is_open || left <= 0;
+      const { left, closed } = p;
       document.title = `${p.title} · 잇다 itda`;
       const row = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : "");
       box.innerHTML = `
@@ -56,6 +51,7 @@ import Layout from "../../layouts/Layout.astro";
                 ${row("정원", `${p.capacity}명${closed ? "" : ` · ${left}자리 남음`}`)}
               </dl>
               <div class="price-row"><span class="muted">참가비</span><strong>${won(p.price)}</strong></div>
+              ${!configured ? '<p class="notice" style="margin-bottom:12px">체험 모드라 신청·결제는 Supabase를 연결한 뒤에 돼요.</p>' : ""}
               ${closed ? '<span class="btn btn-outline btn-block" aria-disabled="true">모집이 마감됐어요</span>'
                        : `<a class="btn btn-primary btn-block" href="/checkout/?id=${p.id}">신청하고 결제하기</a>`}
             </div>

@@ -19,13 +19,13 @@ import Layout from "../../layouts/Layout.astro";
 </Layout>
 
 <script>
-  import { loadPrograms, programCard, emptyState } from "../../lib/programs.js";
+  import { loadPrograms, programCard, emptyState, demoNotice } from "../../lib/programs.js";
   const box = document.querySelector("[data-list]");
-  const { programs, error } = await loadPrograms();
+  const { programs, error, demo } = await loadPrograms();
   const render = (filter) => {
     if (error) return (box.innerHTML = emptyState(error));
     const list = filter === "open" ? programs.filter((p) => !p.closed) : programs;
-    box.innerHTML = list.length ? list.map(programCard).join("") : emptyState("empty");
+    box.innerHTML = (demo ? demoNotice : "") + (list.length ? list.map(programCard).join("") : emptyState("empty"));
   };
   render("all");
   document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
