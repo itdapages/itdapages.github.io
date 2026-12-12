@@ -1,0 +1,98 @@
+/* 새 페이지(모임·로그인·결제·마이페이지)가 같이 쓰는 스타일. 첫 화면(index.html)과 같은 디자인 규칙을 따라요. */
+:root {
+  --orange: #F3AD46; --black: #000; --ink: #4B4845; --cream: #FAF3E8; --white: #fff; --red: #E84E39; --mint: #8FCEAB;
+  --wobble: 255px 14px 225px 16px / 16px 225px 14px 255px;
+  --wobble2: 14px 225px 16px 255px / 225px 16px 255px 14px;
+  --serif: "Nanum Myeongjo", "Noto Serif KR", serif;
+  --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans); color: var(--black); background-color: var(--cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.29 0 0 0 0 0.28 0 0 0 0 0.27 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; min-height: 100vh;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+.wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+/* 맨 위 메뉴 */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; }
+.home { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 15px; }
+.home img { width: 38px; }
+.nav { display: flex; gap: 6px; align-items: center; }
+.nav-link { font-size: 14px; font-weight: 700; text-decoration: none; padding: 6px 12px; border: 2px solid transparent; border-radius: var(--wobble); }
+.nav-link:hover, .nav-link[aria-current] { border-color: var(--black); background: var(--white); }
+
+/* 제목 */
+.page-head { padding: 18px 0 22px; }
+.label { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .16em; line-height: 1; padding: 6px 10px 5px; border: 2px solid var(--black); border-radius: var(--wobble); background: var(--white); }
+h1 { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.35; margin: 12px 0 6px; letter-spacing: -0.02em; }
+.sub { font-family: var(--serif); color: var(--ink); font-size: 16px; }
+h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 10px; }
+
+/* 카드·버튼 */
+.card { background: var(--white); border: 2.5px solid var(--black); border-radius: var(--wobble2); padding: 20px; box-shadow: 5px 5px 0 var(--black); }
+.card + .card { margin-top: 20px; }
+.card.empty { text-align: center; font-family: var(--serif); color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 22px;
+  font-family: var(--sans); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 2.5px solid var(--black); border-radius: var(--wobble); background: var(--white); color: var(--black);
+  box-shadow: 4px 4px 0 var(--black); transition: transform .15s ease, box-shadow .15s ease;
+}
+@media (hover: hover) { .btn:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 6px 6px 0 var(--black); } }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--black); }
+.btn.dark { background: var(--black); color: var(--cream); box-shadow: 4px 4px 0 var(--orange); }
+.btn.kakao { background: #FEE500; color: #191919; }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 2px 2px 0 var(--black); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* 모임 목록 */
+.programs { display: grid; gap: 20px; }
+.program { display: block; text-decoration: none; }
+@media (hover: hover) { .program:hover { transform: translate(-2px, -2px) rotate(-.4deg); } }
+.program { transition: transform .15s ease; }
+.program .meta { font-size: 13px; color: var(--ink); margin-top: 6px; }
+.program h2 { margin: 8px 0 4px; font-size: 21px; }
+.program p { font-family: var(--serif); color: var(--ink); font-size: 15px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+.price { font-weight: 700; font-size: 18px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 2px solid var(--black); border-radius: var(--wobble); background: var(--mint); }
+.pill.closed { background: #ddd; color: var(--ink); }
+.pill.few { background: var(--orange); }
+.program.closed { opacity: .65; }
+
+/* 상세 */
+dl.info { display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; font-size: 15px; }
+dl.info dt { color: var(--ink); }
+dl.info dd { font-weight: 500; }
+.desc { font-family: var(--serif); font-size: 16px; line-height: 1.95; white-space: pre-line; }
+
+/* 입력 */
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 14px; font-weight: 700; }
+.field input { font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid var(--black); border-radius: 10px; background: var(--cream); }
+.hint { font-size: 13px; color: var(--ink); }
+.msg { font-size: 14px; margin-top: 12px; }
+.msg.err { color: var(--red); font-weight: 700; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 13px; margin: 20px 0; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 2px dashed #bbb; }
+
+/* 결제 위젯 자리 */
+#payment-method, #agreement { margin: 0 -12px; }
+
+/* 마이페이지 */
+.order { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 2px dashed #ddd; }
+.order:last-child { border-bottom: 0; }
+.order .t { font-weight: 700; }
+.order .s { font-size: 13px; color: var(--ink); }
+
+.center { text-align: center; }
+.mt { margin-top: 20px; }
+footer { text-align: center; padding: 48px 0 36px; font-size: 12px; color: var(--ink); }
+.test-banner { background: var(--orange); border: 2px solid var(--black); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+@media (min-width: 860px) { h1 { font-size: 36px; } .programs { grid-template-columns: 1fr 1fr; } }

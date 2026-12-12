@@ -1,0 +1,4 @@
+# Cloudflare Pages 설정. 화면 파일은 public/, 서버 코드는 functions/ 에 있어요.
+name = "itda"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"

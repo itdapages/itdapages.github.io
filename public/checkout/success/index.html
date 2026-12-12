@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FAF3E8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/itda.css">
+<title>결제 확인 · 잇다 itda</title>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="home" href="/"><img src="/img/logo.webp" width="412" height="352" alt="">잇다</a>
+      <nav class="nav" aria-label="메뉴">
+        <a class="nav-link" href="/programs/">모임 신청</a>
+        <span data-auth-slot></span>
+      </nav>
+    </header>
+    <main>
+      <div class="card center mt" id="box" aria-live="polite">
+        <p class="hint">결제를 확인하고 있어요. 창을 닫지 말아 주세요…</p>
+      </div>
+    </main>
+    <footer>잇다 itda · 문의 itdapages@naver.com</footer>
+  </div>
+<script type="module">
+  import { requireLogin, api, won, esc } from "/assets/app.js";
+  await requireLogin();
+  const q = new URLSearchParams(location.search);
+  const box = document.getElementById("box");
+  try {
+    const r = await api("/api/payments/confirm", {
+      paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: Number(q.get("amount")),
+    });
+    box.innerHTML = `<img src="/img/done.webp" width="560" height="399" alt="" style="width:60%;margin:0 auto">
+      <h1>신청이 완료됐어요!</h1>
+      <p class="sub">${esc(r.programTitle)}</p>
+      <p class="mt">결제 금액 <b>${won(r.amount)}</b></p>
+      <p class="hint">모임 안내는 입력하신 연락처로 보내 드릴게요.</p>
+      <p class="mt"><a class="btn dark" href="/mypage/">신청 내역 보기</a></p>`;
+    history.replaceState(null, "", "/checkout/success/?done=1");
+  } catch (err) {
+    box.innerHTML = `<h1>결제를 확인하지 못했어요</h1><p class="msg err">${esc(err.message)}</p>
+      <p class="hint mt">돈이 빠져나갔는데 이 화면이 보이면 itdapages@naver.com 으로 알려 주세요.</p>
+      <p class="mt"><a class="btn" href="/mypage/">마이페이지</a></p>`;
+  }
+</script>
+</body>
+</html>

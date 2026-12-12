@@ -62,6 +62,10 @@
   .top .mark { font-family: var(--kb); font-size: 21px; line-height: 1; }
   .handle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--ink); }
   .handle svg { width: 18px; height: 18px; }
+  .topnav { display: flex; gap: 4px; align-items: center; }
+  .topnav a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 5px 11px; border: 2px solid transparent; border-radius: var(--wobble); }
+  .topnav a:hover { border-color: var(--black); background: var(--white); }
+  .topnav a:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
   /* 첫 화면 */
   .hero { text-align: center; padding: 30px 0 8px; }
@@ -170,10 +174,10 @@
   <div class="wrap">
     <header class="top">
       <span class="mark" aria-hidden="true">itda</span>
-      <a class="handle" href="https://www.instagram.com/itda.pages/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-        @itda.pages
-      </a>
+      <nav class="topnav" aria-label="메뉴">
+        <a href="/programs/">모임 신청</a>
+        <span data-auth-slot><a href="/login/">로그인</a></span>
+      </nav>
     </header>
 
     <main>
@@ -249,12 +253,9 @@
         </div>
         <div class="card">
           <img src="img/done.webp" width="560" height="399" alt="책을 든 아이가 손을 흔드는 크레파스 그림">
-          <span class="badge">신청서 준비 중</span>
-          <p>독서모임을 준비하고 있어요.<br>모임 일정과 신청 소식은<br>인스타그램에서 가장 먼저 알려 드릴게요.</p>
-          <a class="btn dark" href="https://www.instagram.com/itda.pages/" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-            팔로우하고 소식 받기
-          </a>
+          <span class="badge">모임 신청</span>
+          <p>지금 모집 중인 모임을 보고<br>바로 신청할 수 있어요.<br>새 모임 소식은 인스타그램에서 먼저 알려 드려요.</p>
+          <a class="btn dark" href="/programs/">모임 보러 가기</a>
         </div>
       </section>
 
@@ -288,5 +289,9 @@
       <p class="f2">책과 책, 사유와 사유를 잇는 독서모임 · © 2026 itda</p>
     </footer>
   </div>
+  <script type="module">
+    // 로그인했으면 메뉴의 "로그인"을 "마이페이지"로 바꿔요. 설정 전에는 그냥 "로그인"으로 둬요.
+    import("/assets/app.js").catch(() => {});
+  </script>
 </body>
 </html>

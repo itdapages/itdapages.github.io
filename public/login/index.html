@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FAF3E8">
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/itda.css">
+<title>로그인 · 잇다 itda</title>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="home" href="/"><img src="/img/logo.webp" width="412" height="352" alt="">잇다</a>
+      <nav class="nav" aria-label="메뉴">
+        <a class="nav-link" href="/programs/">모임 신청</a>
+        <a class="nav-link" href="/reader/">취향 테스트</a>
+        <span data-auth-slot></span>
+      </nav>
+    </header>
+    <main>
+      <div class="page-head center">
+        <p class="label">LOGIN</p>
+        <h1>잇다에 로그인</h1>
+        <p class="sub">처음이라면 로그인하면서 바로 가입돼요.</p>
+      </div>
+      <div class="card" id="box">
+        <button class="btn kakao block" id="kakao" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>
+          카카오로 시작하기
+        </button>
+        <p class="or">또는 이메일로</p>
+        <form id="email-form">
+          <div class="field">
+            <label for="email">이메일</label>
+            <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <button class="btn block" type="submit">로그인 링크 받기</button>
+          <p class="hint mt">입력한 이메일로 로그인 링크를 보내 드려요. 비밀번호는 필요 없어요.</p>
+        </form>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </main>
+    <footer>잇다 itda · 책과 책, 사유와 사유를 잇는 독서모임 · 문의 itdapages@naver.com</footer>
+  </div>
+<script type="module">
+  import { supabase, configured, getSession } from "/assets/app.js";
+  const msg = document.getElementById("msg");
+  const next = new URLSearchParams(location.search).get("next");
+  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/mypage/";
+  const redirectTo = location.origin + dest;
+  const fail = (t) => { msg.className = "msg err"; msg.textContent = t; };
+
+  if (!configured) fail("아직 Supabase 설정이 안 되어 있어요. assets/config.js 를 채워 주세요.");
+  else if (await getSession()) location.replace(dest);
+
+  document.getElementById("kakao").onclick = async () => {
+    if (!configured) return;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } });
+    if (error) fail("카카오 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  };
+  document.getElementById("email-form").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!configured) return;
+    const email = document.getElementById("email").value.trim();
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    if (error) return fail("메일을 보내지 못했어요. 주소를 확인하거나 잠시 후 다시 시도해 주세요.");
+    msg.className = "msg";
+    msg.textContent = email + " 로 로그인 링크를 보냈어요. 메일함을 확인해 주세요.";
+  };
+</script>
+</body>
+</html>
