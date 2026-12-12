@@ -1,0 +1,19 @@
+---
+import Layout from "./Layout.astro";
+interface Props { title: string; updated: string; }
+const { title, updated } = Astro.props;
+---
+<Layout title={title}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">Policy</p>
+      <h1 class="h1">{title}</h1>
+      <p class="muted small">시행일 {updated}</p>
+    </div>
+  </section>
+  <article class="container narrow prose policy">
+    <p class="notice">초안이에요. <span class="todo">노란 표시</span>는 사업자등록 후 실제 정보로 바꾸고, 오픈 전에 내용을 꼭 검토해 주세요.</p>
+    <slot />
+  </article>
+</Layout>
+<style>.policy { padding-bottom: 96px; }</style>

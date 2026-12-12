@@ -1,0 +1,60 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="마이페이지" noindex>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">My page</p>
+      <h1 class="h1" data-hello>마이페이지</h1>
+      <p class="lead" data-email></p>
+    </div>
+  </section>
+  <section class="container narrow mypage">
+    <div class="card">
+      <h2 class="h3">내 신청 내역</h2>
+      <div data-orders aria-live="polite"><p class="hint" style="margin-top:12px">불러오고 있어요…</p></div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-outline btn-sm" href="/programs/">다른 모임 보기</a>
+      <button class="btn btn-outline btn-sm" type="button" data-logout>로그아웃</button>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { supabase, requireLogin, displayName } from "../lib/supabase.js";
+  import { won, esc, shortDate, dateKo } from "../lib/format.js";
+  const session = await requireLogin();
+  document.querySelector("[data-hello]").textContent = `${displayName(session.user)}님, 반가워요`;
+  document.querySelector("[data-email]").textContent = session.user.email || "";
+
+  const { data } = await supabase.from("orders")
+    .select("order_id, amount, status, paid_at, created_at, programs(id, title, schedule, location, start_date)")
+    .in("status", ["paid", "canceled"]).order("created_at", { ascending: false });
+  const label = { paid: ["결제 완료", "tag-open"], canceled: ["취소됨", "tag-closed"] };
+  document.querySelector("[data-orders]").innerHTML = data?.length
+    ? `<ul class="orders">${data.map((o) => `<li>
+        <div>
+          <span class="tag ${label[o.status][1]}">${label[o.status][0]}</span>
+          <a class="orders__title" href="/programs/view/?id=${o.programs?.id}">${esc(o.programs?.title)}</a>
+          <p class="hint">${esc([o.programs?.location, o.programs?.schedule].filter(Boolean).join(" · "))}${o.programs?.start_date ? ` · ${shortDate(o.programs.start_date)} 시작` : ""}</p>
+        </div>
+        <div class="orders__right"><strong>${won(o.amount)}</strong><p class="hint">${o.paid_at ? dateKo(o.paid_at) : ""}</p><p class="hint">${esc(o.order_id)}</p></div>
+      </li>`).join("")}</ul>`
+    : '<div class="empty" style="margin-top:16px">아직 신청한 모임이 없어요.<p style="margin-top:16px"><a class="btn btn-primary btn-sm" href="/programs/">모임 둘러보기</a></p></div>';
+
+  document.querySelector("[data-logout]").addEventListener("click", async () => {
+    await supabase.auth.signOut(); location.href = "/";
+  });
+</script>
+
+<style is:global>
+  .mypage { padding-bottom: 96px; }
+  .orders { list-style: none; margin-top: 8px; }
+  .orders li { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .orders li:last-child { border-bottom: 0; }
+  .orders__title { display: block; font-weight: 700; font-size: 17px; margin: 8px 0 2px; }
+  .orders__right { text-align: right; flex: none; }
+  .orders__right strong { font-size: 17px; }
+  .mypage .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+</style>

@@ -1,0 +1,40 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="결제 확인" noindex>
+  <section class="result">
+    <div class="card result__card" data-box aria-live="polite">
+      <p class="muted">결제를 확인하고 있어요. 창을 닫지 말아 주세요…</p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { requireLogin } from "../../lib/supabase.js";
+  import { api } from "../../lib/api.js";
+  import { won, esc } from "../../lib/format.js";
+  await requireLogin();
+  const q = new URLSearchParams(location.search);
+  const box = document.querySelector("[data-box]");
+  try {
+    const r = await api("/api/payments/confirm", { paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: Number(q.get("amount")) });
+    box.innerHTML = `<img src="/img/done.webp" width="560" height="399" alt="" class="result__art">
+      <h1 class="h2">신청이 완료됐어요!</h1>
+      <p class="lead">${esc(r.programTitle)}</p>
+      <p style="margin-top:12px">결제 금액 <strong>${won(r.amount)}</strong></p>
+      <p class="hint" style="margin-top:4px">모임 안내는 입력하신 연락처로 보내 드릴게요.</p>
+      <div class="result__actions"><a class="btn btn-primary" href="/mypage/">신청 내역 보기</a><a class="btn btn-outline" href="/">홈으로</a></div>`;
+    history.replaceState(null, "", "/checkout/success/?done=1");
+  } catch (err) {
+    box.innerHTML = `<h1 class="h2">결제를 확인하지 못했어요</h1><p class="msg err">${esc(err.message)}</p>
+      <p class="hint" style="margin-top:8px">돈이 빠져나갔는데 이 화면이 보이면 itdapages@naver.com 으로 알려 주세요.</p>
+      <div class="result__actions"><a class="btn btn-outline" href="/mypage/">마이페이지</a></div>`;
+  }
+</script>
+
+<style is:global>
+  .result { padding: 64px 24px 96px; display: grid; place-items: center; }
+  .result__card { width: 100%; max-width: 520px; text-align: center; padding: 44px 32px; }
+  .result__art { width: 56%; margin: 0 auto 12px; }
+  .result__actions { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+</style>

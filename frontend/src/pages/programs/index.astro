@@ -1,0 +1,42 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="모임 신청" description="잇다 독서모임의 모집 중인 모임을 보고 바로 신청하세요.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Programs</p>
+      <h1 class="h1">함께 읽을 모임</h1>
+      <p class="lead">요일과 장소, 함께 읽을 책을 보고 마음에 드는 모임을 골라 신청해 주세요.</p>
+      <div class="filters" role="tablist" aria-label="모집 상태">
+        <button role="tab" aria-selected="true" data-filter="all">전체</button>
+        <button role="tab" aria-selected="false" data-filter="open">모집 중</button>
+      </div>
+    </div>
+  </section>
+  <section class="container list">
+    <div class="program-grid" data-list aria-live="polite"><div class="empty">모임을 불러오고 있어요…</div></div>
+  </section>
+</Layout>
+
+<script>
+  import { loadPrograms, programCard, emptyState } from "../../lib/programs.js";
+  const box = document.querySelector("[data-list]");
+  const { programs, error } = await loadPrograms();
+  const render = (filter) => {
+    if (error) return (box.innerHTML = emptyState(error));
+    const list = filter === "open" ? programs.filter((p) => !p.closed) : programs;
+    box.innerHTML = list.length ? list.map(programCard).join("") : emptyState("empty");
+  };
+  render("all");
+  document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    render(b.dataset.filter);
+  }));
+</script>
+
+<style>
+  .filters { display: flex; gap: 8px; margin-top: 28px; }
+  .filters button { height: 40px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2); }
+  .filters button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+  .list { padding-bottom: 96px; }
+</style>

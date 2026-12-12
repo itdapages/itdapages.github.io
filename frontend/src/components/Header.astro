@@ -1,0 +1,78 @@
+---
+const path = Astro.url.pathname;
+const nav = [
+  { href: "/#about", label: "잇다 소개" },
+  { href: "/programs/", label: "모임 신청" },
+  { href: "/reader/", label: "독서 취향 테스트" },
+  { href: "/#faq", label: "자주 묻는 질문" },
+];
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="잇다 홈">
+      <img src="/img/logo.webp" width="412" height="352" alt="">
+      <span class="brand__name">잇다<span class="brand__en">itda</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={path.startsWith(n.href) && n.href !== "/" && !n.href.includes("#") ? "page" : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <div class="site-nav__auth" data-auth>
+        <a class="btn btn-primary btn-sm" href="/login/">로그인</a>
+      </div>
+    </nav>
+    <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" data-menu>
+      <span class="sr-only">메뉴 열기</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  import { supabase, getSession } from "../lib/supabase.js";
+  const header = document.querySelector("[data-header]");
+  const btn = document.querySelector("[data-menu]");
+  btn?.addEventListener("click", () => {
+    const open = header.classList.toggle("is-open");
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  document.querySelectorAll("#site-nav a").forEach((a) => a.addEventListener("click", () => {
+    header.classList.remove("is-open"); btn?.setAttribute("aria-expanded", "false");
+  }));
+  const onScroll = () => header.classList.toggle("is-scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  async function paint() {
+    const slot = document.querySelector("[data-auth]");
+    const session = await getSession();
+    if (slot && session) slot.innerHTML = '<a class="btn btn-outline btn-sm" href="/mypage/">마이페이지</a>';
+  }
+  paint();
+  supabase?.auth.onAuthStateChange(() => paint());
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(250, 246, 239, .86); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); transition: box-shadow .2s ease; }
+  .site-header.is-scrolled { box-shadow: 0 1px 0 var(--line); }
+  .site-header__inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .brand img { width: 44px; }
+  .brand__name { font-size: 21px; font-weight: 800; letter-spacing: -0.04em; display: inline-flex; align-items: baseline; gap: 6px; }
+  .brand__en { font-size: 13px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+  .site-nav { display: flex; align-items: center; gap: 28px; }
+  .site-nav ul { list-style: none; display: flex; gap: 28px; }
+  .site-nav ul a { font-size: 15px; font-weight: 600; color: var(--ink-2); transition: color .15s; }
+  .site-nav ul a:hover, .site-nav ul a[aria-current] { color: var(--ink); }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; place-items: center; }
+  .menu-btn svg { width: 24px; height: 24px; }
+  @media (max-width: 860px) {
+    .menu-btn { display: grid; }
+    .site-nav { position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 24px 24px; background: var(--bg); box-shadow: 0 12px 24px rgba(0,0,0,.06); display: none; }
+    .site-header.is-open .site-nav { display: flex; }
+    .site-nav ul { flex-direction: column; gap: 0; }
+    .site-nav ul a { display: block; padding: 14px 0; font-size: 17px; border-bottom: 1px solid var(--line); color: var(--ink); }
+    .site-nav__auth :global(.btn) { width: 100%; height: 48px; }
+  }
+</style>

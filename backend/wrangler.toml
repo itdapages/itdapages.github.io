@@ -1,0 +1,11 @@
+# 잇다 백엔드 (Cloudflare Worker). 결제·주문처럼 비밀 키가 필요한 일만 해요.
+name = "itda-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# 프론트엔드 주소. 쉼표로 여러 개. 이 주소에서 온 요청만 받아요.
+ALLOWED_ORIGINS = "http://localhost:4321,https://itda.pages.dev"
+
+# 비밀 값은 여기 적지 말고 `npx wrangler secret put 이름` 으로 넣어요:
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TOSS_SECRET_KEY

@@ -1,0 +1,113 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="신청·결제" noindex>
+  <section class="page-hero">
+    <div class="container checkout-wrap">
+      <p class="eyebrow">Checkout</p>
+      <h1 class="h1">신청하고 결제하기</h1>
+    </div>
+  </section>
+  <section class="container checkout-wrap checkout">
+    <div data-test></div>
+    <div class="checkout__grid">
+      <form class="card" data-form>
+        <h2 class="h3">신청자 정보</h2>
+        <div class="field" style="margin-top:18px">
+          <label for="name">이름</label>
+          <input class="input" id="name" required maxlength="30" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="phone">휴대폰 번호</label>
+          <input class="input" id="phone" required inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" pattern="0[0-9\- ]{8,12}">
+          <p class="hint">모임 안내 연락에만 써요.</p>
+        </div>
+        <h2 class="h3" style="margin-top:28px">결제 수단</h2>
+        <div id="payment-method"></div>
+        <div id="agreement"></div>
+        <button class="btn btn-primary btn-block" type="submit" data-pay disabled>결제하기</button>
+        <p class="msg" role="status" data-msg></p>
+      </form>
+      <aside class="card summary" data-summary><p class="hint">모임 정보를 불러오고 있어요…</p></aside>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { loadTossPayments } from "@tosspayments/tosspayments-sdk";
+  import { supabase, requireLogin, displayName } from "../../lib/supabase.js";
+  import { api } from "../../lib/api.js";
+  import { won, esc, shortDate } from "../../lib/format.js";
+
+  const CLIENT_KEY = import.meta.env.PUBLIC_TOSS_CLIENT_KEY || "";
+  const session = await requireLogin();
+  const id = new URLSearchParams(location.search).get("id");
+  const $ = (s) => document.querySelector(s);
+  const fail = (t) => { $("[data-msg]").className = "msg err"; $("[data-msg]").textContent = t; };
+  if (CLIENT_KEY.startsWith("test_")) $("[data-test]").innerHTML = '<p class="notice">지금은 테스트 결제예요. 결제해도 실제로 돈이 나가지 않아요.</p>';
+
+  const { data: p } = id ? await supabase.from("programs").select("*").eq("id", id).maybeSingle() : { data: null };
+  if (!p) {
+    $("[data-summary]").innerHTML = '<p>찾는 모임이 없어요. <a href="/programs/">모임 목록으로</a></p>';
+    $("[data-form]").hidden = true;
+  } else {
+    $("[data-summary]").innerHTML = `
+      <p class="hint">신청할 모임</p>
+      <h2 class="h3" style="margin:4px 0 6px">${esc(p.title)}</h2>
+      <p class="hint">${esc([p.location, p.schedule].filter(Boolean).join(" · "))}${p.start_date ? `<br>${shortDate(p.start_date)} 시작` : ""}</p>
+      <div class="summary__total"><span>결제 금액</span><strong>${won(p.price)}</strong></div>`;
+    const meta = session.user.user_metadata || {};
+    $("#name").value = meta.name || meta.full_name || "";
+    $("#phone").value = (meta.phone_number || "").replace(/^\+82\s?/, "0");
+
+    try {
+      const toss = await loadTossPayments(CLIENT_KEY);
+      const widgets = toss.widgets({ customerKey: session.user.id });
+      await widgets.setAmount({ currency: "KRW", value: p.price });
+      await Promise.all([
+        widgets.renderPaymentMethods({ selector: "#payment-method", variantKey: "DEFAULT" }),
+        widgets.renderAgreement({ selector: "#agreement", variantKey: "AGREEMENT" }),
+      ]);
+      $("[data-pay]").disabled = false;
+
+      $("[data-form]").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("[data-pay]").disabled = true; $("[data-msg]").textContent = "";
+        try {
+          // 1) 백엔드에 주문을 먼저 만들어요. 가격·남은 자리는 서버가 DB에서 다시 확인해요.
+          const order = await api("/api/orders", { programId: p.id, name: $("#name").value.trim(), phone: $("#phone").value.trim() });
+          if (order.amount !== p.price) await widgets.setAmount({ currency: "KRW", value: order.amount });
+          // 2) 토스페이먼츠 결제창
+          await widgets.requestPayment({
+            orderId: order.orderId,
+            orderName: order.orderName,
+            successUrl: location.origin + "/checkout/success/",
+            failUrl: location.origin + "/checkout/fail/?id=" + p.id,
+            customerEmail: session.user.email || undefined,
+            customerName: $("#name").value.trim(),
+            customerMobilePhone: $("#phone").value.replace(/\D/g, ""),
+          });
+        } catch (err) {
+          if (err?.code !== "USER_CANCEL") fail(err.message || "결제를 시작하지 못했어요.");
+          $("[data-pay]").disabled = false;
+        }
+      });
+    } catch (err) {
+      fail("결제 화면을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+</script>
+
+<style is:global>
+  .checkout-wrap { max-width: 960px; }
+  .checkout { padding-bottom: 96px; }
+  .checkout__grid { display: grid; gap: 20px; }
+  #payment-method, #agreement { margin: 0 -16px; }
+  .summary__total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .summary__total strong { font-size: 24px; font-weight: 800; }
+  @media (min-width: 860px) {
+    .checkout__grid { grid-template-columns: 1.5fr 1fr; align-items: start; }
+    .summary { position: sticky; top: calc(var(--header-h) + 24px); }
+  }
+  @media (max-width: 859px) { .summary { order: -1; } }
+</style>

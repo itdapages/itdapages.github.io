@@ -1,0 +1,15 @@
+{
+  "name": "itda-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "@tosspayments/tosspayments-sdk": "^2.11.0",
+    "astro": "^7.5.1"
+  }
+}

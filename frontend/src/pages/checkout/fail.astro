@@ -1,0 +1,27 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="결제 실패" noindex>
+  <section class="result">
+    <div class="card result__card">
+      <h1 class="h2">결제가 완료되지 않았어요</h1>
+      <p class="msg err" data-reason></p>
+      <p class="muted" style="margin-top:8px">돈은 빠져나가지 않았어요. 다시 시도해 주세요.</p>
+      <div class="result__actions"><a class="btn btn-primary" href="/programs/" data-retry>다시 신청하기</a></div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.querySelector("[data-reason]").textContent =
+    q.get("code") === "PAY_PROCESS_CANCELED" ? "결제를 취소하셨어요." : q.get("message") || "";
+  const id = q.get("id");
+  if (id && /^[0-9a-f-]{36}$/i.test(id)) document.querySelector("[data-retry]").setAttribute("href", "/checkout/?id=" + id);
+</script>
+
+<style is:global>
+  .result { padding: 64px 24px 96px; display: grid; place-items: center; }
+  .result__card { width: 100%; max-width: 520px; text-align: center; padding: 44px 32px; }
+  .result__actions { display: flex; gap: 10px; justify-content: center; margin-top: 28px; }
+</style>

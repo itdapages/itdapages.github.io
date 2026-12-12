@@ -1,0 +1,65 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="로그인" noindex>
+  <section class="auth">
+    <div class="card auth__card">
+      <img src="/img/logo.webp" width="412" height="352" alt="" class="auth__logo">
+      <h1 class="h2">잇다에 오신 걸 환영해요</h1>
+      <p class="muted">처음이라면 로그인하면서 바로 가입돼요.</p>
+      <button class="btn btn-kakao btn-block" type="button" data-kakao>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>
+        카카오로 3초 만에 시작하기
+      </button>
+      <p class="divider-text">또는 이메일로</p>
+      <form data-email>
+        <div class="field">
+          <label for="email">이메일</label>
+          <input class="input" id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <button class="btn btn-outline btn-block" type="submit">로그인 링크 받기</button>
+        <p class="hint" style="margin-top:12px">메일로 받은 링크를 누르면 로그인돼요. 비밀번호는 필요 없어요.</p>
+      </form>
+      <p class="msg" role="status" data-msg></p>
+      <p class="hint terms">로그인하면 <a href="/terms/">이용약관</a>과 <a href="/privacy/">개인정보처리방침</a>에 동의하는 것으로 봐요.</p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { supabase, configured, getSession } from "../lib/supabase.js";
+  const msg = document.querySelector("[data-msg]");
+  const next = new URLSearchParams(location.search).get("next");
+  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/mypage/";
+  const redirectTo = location.origin + dest;
+  const fail = (t) => { msg.className = "msg err"; msg.textContent = t; };
+
+  if (!configured) fail("Supabase 설정 전이라 로그인할 수 없어요. (.env 를 채워 주세요)");
+  else if (await getSession()) location.replace(dest);
+
+  document.querySelector("[data-kakao]").addEventListener("click", async () => {
+    if (!configured) return;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } });
+    if (error) fail("카카오 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  });
+  document.querySelector("[data-email]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!configured) return;
+    const email = document.getElementById("email").value.trim();
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    if (error) return fail("메일을 보내지 못했어요. 주소를 확인하거나 잠시 후 다시 시도해 주세요.");
+    msg.className = "msg";
+    msg.textContent = `${email} 로 로그인 링크를 보냈어요. 메일함을 확인해 주세요.`;
+  });
+</script>
+
+<style>
+  .auth { padding: 64px 24px 96px; display: grid; place-items: center; }
+  .auth__card { width: 100%; max-width: 440px; padding: 40px 32px; text-align: center; }
+  .auth__logo { width: 72px; margin: 0 auto 16px; }
+  .auth__card .h2 { font-size: 26px; margin-bottom: 6px; }
+  .auth__card > .muted { margin-bottom: 28px; }
+  .auth form { text-align: left; }
+  .terms { margin-top: 24px; }
+  .terms a { text-decoration: underline; }
+</style>

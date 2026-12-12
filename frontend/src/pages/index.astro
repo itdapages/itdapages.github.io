@@ -1,0 +1,215 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../lib/site.js";
+
+const values = [
+  { img: "/img/icon-books.webp", w: 420, h: 268, title: "책과 책을 잇다", text: "한 권이 다음 한 권을 부르고, 한 문장이 또 다른 문장으로 이어져요. 모임이 끝나면 다음에 읽고 싶은 책이 생겨요." },
+  { img: "/img/icon-thoughts.webp", w: 420, h: 352, title: "사유와 사유를 잇다", text: "같은 책을 읽어도 생각은 저마다 달라요. 정답을 찾기보다 그 다름을 꺼내 나누는 게 잇다의 대화예요." },
+  { img: "/img/done.webp", w: 560, h: 399, title: "사람과 사람을 잇다", text: "작은 모임이라 모두가 말할 수 있어요. 책 이야기로 시작해 서로의 이야기로 이어져요." },
+];
+const steps = [
+  { n: "01", title: "모임 고르기", text: "요일·장소·책을 보고 나에게 맞는 모임을 골라요." },
+  { n: "02", title: "신청하고 결제", text: "로그인 후 바로 결제하면 신청이 끝나요. 안내는 연락처로 보내 드려요." },
+  { n: "03", title: "읽고 한 줄 남기기", text: "모임 전까지 책을 읽고 마음에 남은 한 줄을 골라 와요." },
+  { n: "04", title: "만나서 나누기", text: "각자의 한 줄에서 시작해 생각을 잇고, 다음 책으로 넘어가요." },
+];
+const faqs = [
+  { q: "책을 다 못 읽어도 참여할 수 있나요?", a: "네, 괜찮아요. 읽은 만큼만 이야기해도 충분해요. 다만 마음에 남은 한 줄은 꼭 골라 와 주세요." },
+  { q: "혼자 신청해도 어색하지 않을까요?", a: "대부분 혼자 오세요. 소규모로 진행하고, 첫 모임은 가벼운 소개로 시작해요." },
+  { q: "결제는 어떻게 하나요?", a: "모임 페이지에서 로그인 후 카드·간편결제(토스페이 등)로 바로 결제할 수 있어요. 결제 내역은 마이페이지에서 확인할 수 있어요." },
+  { q: "환불은 어떻게 되나요?", a: "모임 시작 전과 후의 환불 기준이 달라요. 자세한 내용은 환불 규정 페이지를 확인해 주세요." },
+  { q: "모임 일정은 어디서 알 수 있나요?", a: "모집 중인 모임은 이 사이트의 모임 신청 페이지에, 새 모집 소식은 인스타그램 @itda.pages 에 가장 먼저 올려요." },
+];
+---
+<Layout>
+  <!-- 첫 화면 -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow">읽고, 잇고, 나누는 독서모임</p>
+        <h1 class="h1">책과 책,<br><span class="mark">사유와 사유</span>를<br>천천히 잇다</h1>
+        <p class="lead">마음에 남은 한 줄을 그냥 두지 않아요.<br class="pc">그 한 줄을 다음 책에, 서로의 생각에 이어 붙여요.</p>
+        <div class="hero__ctas">
+          <a class="btn btn-primary" href="/programs/">모집 중인 모임 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline" href="/reader/">독서 취향 테스트</a>
+        </div>
+      </div>
+      <div class="hero__art">
+        <img src="/img/hero.webp" width="1080" height="756" alt="두 사람이 언덕에 앉아 각자 책을 펼치고, 두 책 사이를 얼룩말 줄무늬 띠가 무지개처럼 잇고 있는 크레파스 그림" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <!-- 소개 -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">About</p>
+        <h2 class="h2">잇다는 이런 모임이에요</h2>
+        <p class="lead">서로 다른 생각이 만나 우리만의 무늬를 만들어요.<br class="pc">얼룩말의 줄무늬 하나하나가 이어진 생각이에요.</p>
+      </div>
+      <div class="values">
+        {values.map((v) => (
+          <article class="value">
+            <div class="value__art"><img src={v.img} width={v.w} height={v.h} alt="" loading="lazy"></div>
+            <h3 class="h3">{v.title}</h3>
+            <p class="muted">{v.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 모집 중인 모임 -->
+  <section class="section section-alt" id="programs">
+    <div class="container">
+      <div class="section-row">
+        <div class="section-head">
+          <p class="eyebrow">Programs</p>
+          <h2 class="h2">지금 모집 중인 모임</h2>
+          <p class="lead">요일과 장소를 보고 마음에 드는 모임을 골라 보세요.</p>
+        </div>
+        <a class="btn btn-outline btn-sm more" href="/programs/">전체 모임 보기</a>
+      </div>
+      <div class="program-grid" data-programs aria-live="polite">
+        {[0, 1, 2].map(() => <div class="skeleton" aria-hidden="true"></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 진행 방식 -->
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">How it works</p>
+        <h2 class="h2">이렇게 진행돼요</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="step">
+            <span class="step__n">{s.n}</span>
+            <h3 class="h3">{s.title}</h3>
+            <p class="muted">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 독서 취향 테스트 -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="test-banner">
+        <div>
+          <p class="eyebrow">Reading test</p>
+          <h2 class="h2">나의 독서 무늬는 어떤 모양일까요?</h2>
+          <p class="lead">25문항, 3~5분이면 지금의 독서 습관과 취향을 알 수 있어요.<br class="pc">결과는 친구에게 이미지로 공유할 수 있어요.</p>
+          <a class="btn btn-accent" href="/reader/">테스트 시작하기</a>
+        </div>
+        <div class="test-banner__bars" aria-hidden="true">
+          <span style="--c:#5897DF; --w:78%"></span>
+          <span style="--c:#F3AD46; --w:56%"></span>
+          <span style="--c:#F2A9A2; --w:92%"></span>
+          <span style="--c:#E84E39; --w:42%"></span>
+          <span style="--c:#8FCEAB; --w:66%"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container narrow">
+      <div class="section-head center">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="h2">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p class="center small muted faq-more">더 궁금한 게 있다면 <a class="link" href={site.dm} target="_blank" rel="noopener">인스타그램 DM</a>이나 <a class="link" href={`mailto:${site.email}`}>이메일</a>로 물어봐 주세요.</p>
+    </div>
+  </section>
+
+  <!-- 마지막 안내 -->
+  <section class="cta">
+    <div class="container cta__inner">
+      <img src="/img/wordmark.webp" width="483" height="248" alt="잇다" class="cta__wm">
+      <p class="serif cta__line">다음 책은, 우리가 함께 이어 읽어요.</p>
+      <a class="btn btn-accent" href="/programs/">모임 신청하러 가기</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { loadPrograms, programCard, emptyState } from "../lib/programs.js";
+  const box = document.querySelector("[data-programs]");
+  const { programs, error } = await loadPrograms();
+  if (error) box.innerHTML = emptyState(error);
+  else {
+    const open = programs.filter((p) => !p.closed);
+    const list = (open.length ? open : programs).slice(0, 3);
+    box.innerHTML = list.length ? list.map(programCard).join("") : emptyState("empty");
+  }
+</script>
+
+<style>
+  .pc { display: none; }
+  @media (min-width: 720px) { .pc { display: inline; } }
+  .center { text-align: center; }
+  .link { text-decoration: underline; text-underline-offset: 3px; }
+
+  .hero { padding: clamp(40px, 7vw, 88px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
+  .hero__grid { display: grid; gap: 40px; align-items: center; grid-template-columns: 1fr; }
+  .hero__text .h1 { margin: 18px 0 22px; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .hero__art { position: relative; }
+  .hero__art::before { content: ""; position: absolute; inset: 8% 4% 2% 6%; background: var(--orange-soft); border-radius: 48% 52% 44% 56% / 55% 45% 55% 45%; z-index: -1; }
+  @media (min-width: 960px) { .hero__grid { grid-template-columns: 1fr 1.1fr; gap: 56px; } }
+
+  .values { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .value { background: var(--surface); border-radius: var(--radius); padding: 32px 28px 34px; box-shadow: var(--shadow); }
+  .value__art { height: 150px; display: grid; place-items: center; margin-bottom: 20px; background: var(--bg); border-radius: var(--radius-sm); }
+  .value__art img { max-height: 120px; width: auto; }
+  .value .h3 { margin-bottom: 8px; }
+
+  .section-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }
+  .section-row .section-head { margin-bottom: 0; }
+  .skeleton { height: 420px; border-radius: var(--radius); background: linear-gradient(90deg, #EEE6D9 0%, #F6F0E6 50%, #EEE6D9 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .steps { list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: s; }
+  .step { position: relative; padding: 28px 24px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .step__n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 18px; }
+  .step .h3 { margin-bottom: 6px; }
+
+  .section-tight { padding: 0 0 clamp(72px, 10vw, 120px); }
+  .test-banner { display: grid; gap: 32px; align-items: center; background: var(--ink); color: #fff; border-radius: 28px; padding: clamp(32px, 5vw, 56px); }
+  .test-banner .lead { color: #D8D2C8; margin: 12px 0 28px; }
+  .test-banner .h2 { margin-top: 12px; }
+  .test-banner .eyebrow { color: var(--orange); }
+  .test-banner__bars { display: grid; gap: 14px; }
+  .test-banner__bars span { height: 22px; width: var(--w); background: var(--c); border-radius: 0 999px 999px 0; }
+  @media (min-width: 860px) { .test-banner { grid-template-columns: 1.3fr 1fr; } }
+
+  .faq { display: grid; gap: 12px; }
+  .faq details { background: var(--surface); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+  .faq summary { list-style: none; cursor: pointer; padding: 20px 56px 20px 24px; font-weight: 700; font-size: 16.5px; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; position: absolute; right: 24px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+  .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq details p { padding: 0 24px 22px; color: var(--ink-2); }
+  .faq-more { margin-top: 28px; }
+
+  .cta { background: var(--orange-soft); padding: clamp(64px, 9vw, 104px) 0; text-align: center; }
+  .cta__inner { display: grid; justify-items: center; gap: 18px; }
+  .cta__wm { width: 150px; }
+  .cta__line { font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; margin-bottom: 10px; }
+</style>

@@ -1,0 +1,58 @@
+---
+import { site } from "../lib/site.js";
+const b = site.business;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div>
+        <a class="foot-brand" href="/"><img src="/img/logo.webp" width="412" height="352" alt="">잇다 itda</a>
+        <p class="foot-tag serif">{site.tagline}</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥 메뉴">
+        <div>
+          <p>둘러보기</p>
+          <a href="/#about">잇다 소개</a>
+          <a href="/programs/">모임 신청</a>
+          <a href="/reader/">독서 취향 테스트</a>
+          <a href="/#faq">자주 묻는 질문</a>
+        </div>
+        <div>
+          <p>문의</p>
+          <a href={site.dm} target="_blank" rel="noopener">인스타그램 DM</a>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={site.instagram} target="_blank" rel="noopener">{site.instagramHandle}</a>
+        </div>
+      </nav>
+    </div>
+    <div class="site-footer__bottom">
+      <p class="policies">
+        <a href="/terms/">이용약관</a>
+        <a href="/privacy/"><b>개인정보처리방침</b></a>
+        <a href="/refund/">환불 규정</a>
+      </p>
+      <p class="biz">
+        상호 {b.company} · 대표 {b.ceo} · 사업자등록번호 {b.regNo} · 통신판매업 신고 {b.mailOrderNo}<br>
+        주소 {b.address} · 전화 {b.phone} · 이메일 {site.email}
+      </p>
+      <p class="copy">© {new Date().getFullYear()} itda. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #CFC9C0; padding: 64px 0 40px; margin-top: auto; }
+  .site-footer__top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; padding-bottom: 40px; border-bottom: 1px solid #34312E; }
+  .foot-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 20px; }
+  .foot-brand img { width: 40px; filter: invert(1) brightness(1.2); }
+  .foot-tag { margin-top: 10px; font-size: 15px; }
+  .foot-links { display: flex; gap: 64px; }
+  .foot-links div { display: grid; gap: 10px; align-content: start; }
+  .foot-links p { color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .foot-links a { font-size: 14px; }
+  .foot-links a:hover, .policies a:hover { color: #fff; }
+  .site-footer__bottom { padding-top: 28px; display: grid; gap: 10px; font-size: 13px; color: #9A948B; }
+  .policies { display: flex; gap: 18px; flex-wrap: wrap; color: #CFC9C0; }
+  .policies b { color: #fff; }
+  .biz { line-height: 1.8; }
+</style>
